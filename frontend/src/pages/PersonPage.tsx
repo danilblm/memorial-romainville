@@ -7,7 +7,7 @@ import MissingInfo from "../components/MissingInfo";
 import PageState from "../components/PageState";
 import Reveal from "../components/Reveal";
 import SourceList from "../components/SourceList";
-import { Card, CardTitle, Container, Page, Tag } from "../components/ui";
+import { Card, CardTitle, Container, Page, RevealTitle, Tag } from "../components/ui";
 import { useApi } from "../hooks/useApi";
 import { Person } from "../types/Person";
 import { formatFuzzyDate, localize } from "../utils/localize";
@@ -52,7 +52,9 @@ const PersonPage = () => {
             <span className="mx-auto flex h-28 w-28 items-center justify-center rounded-full border-2 border-accent bg-[repeating-linear-gradient(45deg,var(--accent-soft)_0_4px,transparent_4px_8px)]">
               <Hourglass className="h-10 w-10 text-accent" aria-hidden="true" />
             </span>
-            <h1 className="mt-8 font-display text-5xl text-ink">{person.displayName}</h1>
+            <RevealTitle as="h1" delay={0.1} className="mt-8 font-display text-5xl text-ink">
+              {person.displayName}
+            </RevealTitle>
             <p className="mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-accent">{t("person.pendingTitle")}</p>
             <p className="mt-2 text-sm text-ink-soft">
               {t("person.arrival")} : {formatFuzzyDate(person.arrivalAtFort, lang)}
@@ -74,7 +76,9 @@ const PersonPage = () => {
             <span className="mx-auto flex h-28 w-28 items-center justify-center rounded-full border-2 border-dashed border-accent/60">
               <CircleDashed className="h-10 w-10 text-accent/70" aria-hidden="true" />
             </span>
-            <h1 className="mt-8 font-display text-5xl text-ink">{person.displayName}</h1>
+            <RevealTitle as="h1" delay={0.1} className="mt-8 font-display text-5xl text-ink">
+              {person.displayName}
+            </RevealTitle>
             <p className="mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-accent">{t("person.reservedTitle")}</p>
             <p className="mt-6 text-lg leading-relaxed text-ink-soft">
               {localize(person.publication.note, lang) || t("person.reservedDefault")}
@@ -115,7 +119,9 @@ const PersonPage = () => {
               </span>
             )}
             <div>
-              <h1 className="font-display text-5xl leading-tight text-ink sm:text-6xl">{person.displayName}</h1>
+              <RevealTitle as="h1" delay={0.1} className="font-display text-5xl leading-tight text-ink sm:text-6xl">
+                {person.displayName}
+              </RevealTitle>
               {person.nameVariants && person.nameVariants.length > 0 && (
                 <p className="mt-2 text-ink-soft">{person.nameVariants.join(" · ")}</p>
               )}

@@ -1,22 +1,29 @@
 import { motion } from "framer-motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import AnimatedNumber from "../components/AnimatedNumber";
 import ExploreIndex from "../components/ExploreIndex";
 import GraffitiTorch from "../components/GraffitiTorch";
+import Noise from "../components/reactbits/Noise";
 import PageState from "../components/PageState";
 import ReliabilityBadge from "../components/ReliabilityBadge";
 import StoryScroll from "../components/StoryScroll";
 import Reveal from "../components/Reveal";
-import { ButtonLink, Container, Page, SectionHeading, Tag } from "../components/ui";
+import { ButtonLink, Container, Page, RevealTitle, SectionHeading, Tag } from "../components/ui";
 import WomenTree from "../components/WomenTree";
 import { useApi } from "../hooks/useApi";
+import { useLineReveal } from "../hooks/useLineReveal";
+import { gsap, useGSAP } from "../lib/gsap";
 import { EventSummary } from "../types/Event";
 import { PersonSummary } from "../types/Person";
 import { PlaceSummary } from "../types/Place";
 
 // Photographie de l'entrée du fort prise à la Libération (fonds partagé par le Mémorial national)
 const HERO_IMAGE = "/images/entree-fort-liberation.jpg";
+
+// Masque qui fond la photo (et son grain) dans le blanc de la page
+const HERO_FADE = "[mask-image:linear-gradient(to_right,transparent,black_45%)]";
 
 const HomePage = () => {
   const { t } = useTranslation();
@@ -31,10 +38,32 @@ const HomePage = () => {
     { value: "1940–44", label: t("home.statPeriod") },
   ];
 
+  const heroRef = useRef<HTMLElement>(null);
+  const photoRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const title = t("home.title");
+  useLineReveal(titleRef, title, { delay: 0.15 });
+
+  // Parallaxe : la photo descend un peu moins vite que la page
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.to(photoRef.current, {
+          yPercent: 18,
+          ease: "none",
+          scrollTrigger: { trigger: heroRef.current, start: "top top", end: "bottom top", scrub: true },
+        });
+      });
+    },
+    { scope: heroRef }
+  );
+
   return (
     <Page>
       {/* Bandeau d'accueil : fond blanc, photo d'archive en noir et blanc fondue à droite */}
-      <section className="relative overflow-hidden bg-paper text-ink">
+      <section ref={heroRef} className="relative overflow-hidden bg-paper text-ink">
+        <div ref={photoRef} className="pointer-events-none absolute inset-0">
         <motion.img
           src={HERO_IMAGE}
           alt=""
@@ -44,8 +73,11 @@ const HomePage = () => {
             opacity: { duration: 1.8, ease: "easeOut" },
             scale: { duration: 30, times: [0, 0.07, 1], ease: "linear", repeat: Infinity, repeatType: "reverse" },
           }}
-          className="pointer-events-none absolute inset-y-0 right-0 h-full w-full object-cover object-top grayscale [mask-image:linear-gradient(to_right,transparent,black_45%)] lg:w-[62%]"
+          className={`pointer-events-none absolute inset-y-0 right-0 h-full w-full object-cover object-top grayscale ${HERO_FADE} lg:w-[62%]`}
         />
+        </div>
+        {/* Grain de pellicule sur la photo, discret */}
+        <Noise opacity={0.07} fps={12} blendMode="multiply" className={`left-auto w-full ${HERO_FADE} lg:w-[62%]`} />
         <div
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-paper via-paper/90 to-paper/10 lg:via-paper/70"
           aria-hidden="true"
@@ -62,14 +94,12 @@ const HomePage = () => {
             >
               {t("home.eyebrow")}
             </motion.p>
-            <motion.h1
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, delay: 0.1 }}
+            <h1
+              ref={titleRef}
               className="mt-6 font-display text-5xl leading-[0.98] font-medium tracking-tight text-balance sm:text-7xl lg:text-8xl"
             >
-              {t("home.title")}
-            </motion.h1>
+              {title}
+            </h1>
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -184,9 +214,13 @@ const HomePage = () => {
         <Container className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <Reveal>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">{t("home.method.eyebrow")}</p>
-            <h2 id="method-title" className="mt-4 max-w-xl font-display text-4xl font-medium leading-[1.1] tracking-tight text-balance sm:text-5xl">
+            <RevealTitle
+              id="method-title"
+              onScroll
+              className="mt-4 max-w-xl font-display text-4xl font-medium leading-[1.1] tracking-tight text-balance sm:text-5xl"
+            >
               {t("home.method.title")}
-            </h2>
+            </RevealTitle>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">{t("home.method.p1")}</p>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-soft">{t("home.method.p2")}</p>
           </Reveal>

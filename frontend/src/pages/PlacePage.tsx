@@ -9,7 +9,7 @@ import PageState from "../components/PageState";
 import PhotoViewer from "../components/PhotoViewer";
 import Reveal from "../components/Reveal";
 import SourceList from "../components/SourceList";
-import { Card, CardTitle, Container, Eyebrow, Page, Tag } from "../components/ui";
+import { Card, CardTitle, Container, Eyebrow, Page, RevealTitle, Tag } from "../components/ui";
 import { useApi } from "../hooks/useApi";
 import { Place } from "../types/Place";
 import { formatFuzzyDate, localize } from "../utils/localize";
@@ -44,7 +44,9 @@ const PlacePage = () => {
             {t("place.backToMap")}
           </Link>
           <Eyebrow className="mt-8">{t(`place.kinds.${place.kind ?? "autre"}`)}</Eyebrow>
-          <h1 className="mt-3 font-display text-5xl sm:text-6xl">{localize(place.name, lang)}</h1>
+          <RevealTitle as="h1" delay={0.1} className="mt-3 font-display text-5xl sm:text-6xl">
+            {localize(place.name, lang)}
+          </RevealTitle>
           {localize(place.description, lang) && (
             <p className="mt-6 max-w-2xl whitespace-pre-line text-lg leading-relaxed text-ink-soft">
               {localize(place.description, lang)}

@@ -301,3 +301,14 @@ dialog::backdrop {
   border-radius: 0.5rem;
   padding: 0.15rem;
 }
+
+/* Titres révélés ligne par ligne (useLineReveal) : un peu de marge pour ne pas couper les jambages */
+.reveal-line {
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+/* Avec le défilement fluide (Lenis), le défilement natif « smooth » ferait doublon */
+html.lenis {
+  scroll-behavior: auto;
+}

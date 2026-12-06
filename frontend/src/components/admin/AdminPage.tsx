@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Container, Page } from "../ui";
+import { AdminAppear } from "./AdminMotion";
 
 interface AdminPageProps {
   title: string;
@@ -21,14 +22,16 @@ const AdminPage = ({ title, lead, back = { to: "/admin", label: "Administration"
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         {back.label}
       </Link>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+      <AdminAppear className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <h1 className="font-display text-4xl tracking-tight text-ink">{title}</h1>
           {lead && <p className="mt-2 max-w-2xl text-ink-soft">{lead}</p>}
         </div>
         {action}
-      </div>
-      <div className="mt-8">{children}</div>
+      </AdminAppear>
+      <AdminAppear delay={0.08} className="mt-8">
+        {children}
+      </AdminAppear>
     </Container>
   </Page>
 );

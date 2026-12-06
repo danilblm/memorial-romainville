@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
-import { ButtonHTMLAttributes, ReactNode } from "react";
+import { ButtonHTMLAttributes, ReactNode, useRef } from "react";
 import { Link as RouterLink, LinkProps } from "react-router-dom";
+import { useLineReveal } from "../hooks/useLineReveal";
 import { cn } from "../utils/cn";
 
 // --- Mise en page ---
@@ -32,10 +33,16 @@ interface SectionHeadingProps {
   center?: boolean;
 }
 
-export const SectionHeading = ({ eyebrow, title, lead, id, className, light, center }: SectionHeadingProps) => (
+export const SectionHeading = ({ eyebrow, title, lead, id, className, light, center }: SectionHeadingProps) => {
+  // Le titre monte ligne par ligne quand il arrive à l'écran
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useLineReveal(titleRef, title, { onScroll: true });
+
+  return (
   <div className={cn("max-w-2xl", center && "mx-auto text-center", className)}>
     {eyebrow && <Eyebrow className={cn(light && "text-on-night-soft", center && "justify-center")}>{eyebrow}</Eyebrow>}
     <h2
+      ref={titleRef}
       id={id}
       className={cn(
         "mt-4 font-display text-4xl font-medium leading-[1.08] tracking-tight text-balance sm:text-5xl",
@@ -48,7 +55,28 @@ export const SectionHeading = ({ eyebrow, title, lead, id, className, light, cen
       <p className={cn("mt-5 text-lg leading-relaxed text-pretty", light ? "text-on-night-soft" : "text-ink-soft")}>{lead}</p>
     )}
   </div>
-);
+  );
+};
+
+// Titre qui monte ligne par ligne (à l'affichage, ou à l'arrivée à l'écran avec onScroll)
+interface RevealTitleProps {
+  as?: "h1" | "h2" | "h3";
+  children: string;
+  id?: string;
+  className?: string;
+  onScroll?: boolean;
+  delay?: number;
+}
+
+export const RevealTitle = ({ as: Tag = "h2", children, id, className, onScroll, delay }: RevealTitleProps) => {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useLineReveal(ref, children, { onScroll, delay });
+  return (
+    <Tag ref={ref} id={id} className={className}>
+      {children}
+    </Tag>
+  );
+};
 
 // En-tête des pages intérieures
 interface PageHeaderProps {
@@ -63,9 +91,13 @@ export const PageHeader = ({ eyebrow, title, lead, children }: PageHeaderProps) 
     <Container className="relative py-14 sm:py-20">
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <h1 className="mt-4 max-w-3xl font-display text-5xl font-medium leading-[1.04] tracking-tight text-balance text-ink sm:text-6xl">
+        <RevealTitle
+          as="h1"
+          delay={0.1}
+          className="mt-4 max-w-3xl font-display text-5xl font-medium leading-[1.04] tracking-tight text-balance text-ink sm:text-6xl"
+        >
           {title}
-        </h1>
+        </RevealTitle>
         {lead && <p className="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-ink-soft">{lead}</p>}
         {children}
       </motion.div>

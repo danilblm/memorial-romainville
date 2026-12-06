@@ -3,10 +3,12 @@ import {
   Button,
   Typography,
 } from "@mui/material";
+import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { apiSend } from "../../api/client";
 import AdminPage, { FilterPills } from "../../components/admin/AdminPage";
+import { staggerDelay } from "../../components/admin/AdminMotion";
 import PageState from "../../components/PageState";
 import { BASE_URL } from "../../constants/baseUrl";
 import { useAuth } from "../../context/Auth/AuthContext";
@@ -111,9 +113,20 @@ const AdminContributionsPage = () => {
       {data && data.length === 0 && <Typography>{t("admin.empty")}</Typography>}
 
       <Box sx={{ display: "grid", gap: 2 }}>
-        {data?.map((item) => (
-          <ContributionCard key={item._id} item={item} token={token} onDone={reload} />
-        ))}
+        {/* Une proposition traitée glisse hors de la liste « À traiter » au lieu de disparaître d'un coup */}
+        <AnimatePresence initial={false} mode="popLayout">
+          {data?.map((item, index) => (
+            <motion.div
+              key={item._id}
+              layout
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0, transition: { duration: 0.35, delay: staggerDelay(index) } }}
+              exit={{ opacity: 0, x: -24, transition: { duration: 0.25 } }}
+            >
+              <ContributionCard item={item} token={token} onDone={reload} />
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </Box>
     </AdminPage>
   );

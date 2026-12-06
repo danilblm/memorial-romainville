@@ -1,12 +1,13 @@
 import { MotionConfig } from "framer-motion";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
 import PageState from "./components/PageState";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ScrollProgress from "./components/ScrollProgress";
+import SmoothScroll from "./components/SmoothScroll";
 import AccessibilityProvider from "./context/Accessibility/AccessibilityProvider";
 import AuthProvider from "./context/Auth/AuthProvider";
 import { SHOW_COMMUNITY } from "./constants/features";
@@ -35,15 +36,6 @@ const AdminSettingsPage = lazy(() => import("./pages/admin/AdminSettingsPage"));
 const AdminListPage = lazy(() => import("./pages/admin/AdminListPage"));
 const AdminEditPage = lazy(() => import("./pages/admin/AdminEditPage"));
 
-// Remonte en haut de page à chaque changement de page (sauf ancre)
-const ScrollToTop = () => {
-  const { pathname, hash } = useLocation();
-  useEffect(() => {
-    if (!hash) window.scrollTo(0, 0);
-  }, [pathname, hash]);
-  return null;
-};
-
 function App() {
   const { t } = useTranslation();
 
@@ -54,11 +46,12 @@ function App() {
         {/* Les animations respectent le réglage « réduire les animations » du système */}
         <MotionConfig reducedMotion="user">
           <BrowserRouter>
-            <ScrollToTop />
             <ScrollProgress />
             <a href="#contenu" className="skip-link">
               {t("nav.skip")}
             </a>
+            {/* Défilement fluide ; remonte aussi en haut de page à chaque changement de page */}
+            <SmoothScroll>
             <div className="flex min-h-dvh flex-col">
               <Navbar />
               <main id="contenu" tabIndex={-1} className="flex-1 outline-none">
@@ -96,6 +89,7 @@ function App() {
               </main>
               <Footer />
             </div>
+            </SmoothScroll>
           </BrowserRouter>
         </MotionConfig>
       </AccessibilityProvider>

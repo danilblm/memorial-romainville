@@ -1,7 +1,10 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { gsap, useGSAP } from "../lib/gsap";
 import { cn } from "../utils/cn";
+import Noise from "./reactbits/Noise";
+import ScrollReveal from "./reactbits/ScrollReveal";
 import { Container, SectionHeading } from "./ui";
 
 // Récit au défilement : l'image de gauche reste fixe et change selon l'étape lue à droite.
@@ -18,11 +21,46 @@ const StoryScroll = () => {
   const { t } = useTranslation();
   const [active, setActive] = useState(0);
   const current = STEPS[active];
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Petit écran : chaque photo du récit s'ouvre doucement pendant le défilement
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
+        gsap.utils.toArray<HTMLElement>("[data-story-photo]").forEach((photo) => {
+          gsap.fromTo(
+            photo,
+            { clipPath: "inset(10% 8% 10% 8% round 1rem)", scale: 1.06 },
+            {
+              clipPath: "inset(0% 0% 0% 0% round 1rem)",
+              scale: 1,
+              ease: "none",
+              scrollTrigger: { trigger: photo, start: "top 95%", end: "top 50%", scrub: true },
+            }
+          );
+        });
+      });
+    },
+    { scope: sectionRef }
+  );
 
   return (
-    <section id="histoire" aria-labelledby="story-title" className="scroll-mt-20 bg-paper py-24 sm:py-32">
+    <section ref={sectionRef} id="histoire" aria-labelledby="story-title" className="scroll-mt-20 bg-paper py-24 sm:py-32">
       <Container>
-        <SectionHeading id="story-title" eyebrow={t("story.eyebrow")} title={t("story.title")} lead={t("story.lead")} />
+        <SectionHeading id="story-title" eyebrow={t("story.eyebrow")} title={t("story.title")} />
+        {/* L'introduction s'éclaire mot à mot pendant le défilement */}
+        <ScrollReveal
+          as="p"
+          baseOpacity={0.15}
+          blurStrength={3}
+          baseRotation={0}
+          containerClassName="mt-5 max-w-2xl"
+          textClassName="text-lg leading-relaxed text-pretty text-ink-soft"
+          wordAnimationEnd="top 45%"
+        >
+          {t("story.lead")}
+        </ScrollReveal>
 
         <div className="mt-16 grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
           {/* Image fixe (grand écran) */}
@@ -40,6 +78,8 @@ const StoryScroll = () => {
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               </AnimatePresence>
+              {/* Grain, poussières et rayures de vieille pellicule */}
+              <Noise opacity={0.12} fps={12} dust={0.25} scratches={0.15} />
               <div className="absolute inset-0 bg-gradient-to-t from-night via-night/20 to-transparent" aria-hidden="true" />
 
               <div className="absolute inset-x-0 bottom-0 p-8 text-on-night">
@@ -86,6 +126,7 @@ const StoryScroll = () => {
                   src={step.image}
                   alt={t(`story.steps.${step.key}.alt`)}
                   loading="lazy"
+                  data-story-photo
                   className="mb-8 aspect-[4/3] w-full rounded-2xl object-cover shadow-soft lg:hidden"
                 />
                 <motion.div

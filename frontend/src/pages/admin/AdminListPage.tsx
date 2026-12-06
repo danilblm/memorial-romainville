@@ -1,8 +1,10 @@
+import { motion } from "framer-motion";
 import { ChevronRight, Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import AdminPage from "../../components/admin/AdminPage";
+import { staggerDelay } from "../../components/admin/AdminMotion";
 import PageState from "../../components/PageState";
 import { ButtonLink } from "../../components/ui";
 import { getEntityConfig } from "../../constants/adminEntities";
@@ -92,8 +94,13 @@ const AdminListPage = () => {
           <>
             <p className="mb-2 text-sm text-ink-soft">{data.length} fiche(s)</p>
             <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line/80 bg-card shadow-soft">
-              {data.map((row) => (
-                <li key={row._id}>
+              {data.map((row, index) => (
+                <motion.li
+                  key={row._id}
+                  initial={{ opacity: 0, x: -6 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3, delay: staggerDelay(index, 0.1) }}
+                >
                   <Link to={`/admin/${entity}/${row._id}`} className="group flex items-center gap-3 px-4 py-3.5 transition hover:bg-paper-2">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium text-ink">{row.label || "(sans titre)"}</span>
@@ -106,7 +113,7 @@ const AdminListPage = () => {
                     </span>
                     <ChevronRight className="h-4 w-4 shrink-0 text-ink-soft transition group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true" />
                   </Link>
-                </li>
+                </motion.li>
               ))}
             </ul>
           </>
